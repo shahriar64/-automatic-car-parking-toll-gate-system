@@ -1,0 +1,65 @@
+#include <Servo.h>
+
+Servo servo;
+
+const int trigPin = 8;
+const int echoPin = 9;
+
+long duration;
+int distance;
+
+int carCount = 0;
+bool detected = false;
+
+void setup() 
+{
+  Serial.begin(9600);
+
+  servo.attach(10);
+  servo.write(180);
+  delay(2000);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+}
+
+void loop() 
+{
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);
+
+  distance = duration * 0.034 / 2;
+
+  if(distance <= 25 && detected == false)
+  {
+    carCount++;
+    detected = true;
+  }
+
+  if(distance > 25)
+  {
+    detected = false;
+  }
+
+  Serial.print(distance);
+  Serial.print(",");
+  Serial.println(carCount);
+
+  if (distance <= 25)
+  {
+    servo.write(180);
+    delay(3000);
+  }
+  else
+  {
+    servo.write(90);
+  }
+
+  delay(200);
+}
