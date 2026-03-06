@@ -1,0 +1,59 @@
+import processing.serial.*;
+
+Serial myPort;
+
+String data="";
+int distance=0;
+int cars=0;
+
+void setup()
+{
+  size(800,500);
+  
+  println(Serial.list());
+  myPort = new Serial(this, Serial.list()[0], 9600);
+  myPort.bufferUntil('\n');
+}
+
+void draw()
+{
+  background(20);
+
+  fill(0,255,150);
+  textSize(40);
+  textAlign(CENTER);
+  text("Techriar Zone", width/2, 60);
+
+  fill(255);
+  textSize(28);
+  text("Distance: " + distance + " cm", width/2, 200);
+
+  fill(255,200,0);
+  text("Cars Passed: " + cars, width/2, 260);
+
+  // sensor visual bar
+  fill(0,150,255);
+  rect(150,350, distance*10 ,40);
+
+  fill(255);
+  textSize(20);
+  text("Sensor Range",150,330);
+}
+
+void serialEvent(Serial myPort)
+{
+  data = myPort.readStringUntil('\n');
+
+  if(data != null)
+  {
+    data = trim(data);
+
+    String values[] = split(data,',');
+
+    if(values.length == 2)
+    {
+      distance = int(values[0]);
+      cars = int(values[1]);
+    }
+  }
+}
